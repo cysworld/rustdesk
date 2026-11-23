@@ -14,9 +14,11 @@ class SkipOffstageTraversalPolicy extends ReadingOrderTraversalPolicy {
   @override
   Iterable<FocusNode> sortDescendants(
       Iterable<FocusNode> descendants, FocusNode currentNode) {
-    // Keep the current node so traversal can always move away from it.
+    // Keep the current node and the groups holding it so traversal can always
+    // move away from it; dropping a group drops all of its members.
+    final current = {currentNode, ...currentNode.ancestors};
     return super.sortDescendants(
-        descendants.where((node) => node == currentNode || !_isHidden(node)),
+        descendants.where((node) => current.contains(node) || !_isHidden(node)),
         currentNode);
   }
 

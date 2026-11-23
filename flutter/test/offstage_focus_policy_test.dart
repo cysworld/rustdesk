@@ -35,6 +35,48 @@ void main() {
     expect(first.hasFocus, isTrue);
   });
 
+  testWidgets('Tab leaves a hidden group that holds the focus',
+      (tester) async {
+    final first = FocusNode();
+    final focused = FocusNode();
+    final hidden = FocusNode();
+    final last = FocusNode();
+    await tester.pumpWidget(MaterialApp(
+      home: FocusTraversalGroup(
+        policy: SkipOffstageTraversalPolicy(),
+        child: Column(children: [
+          TextButton(focusNode: first, onPressed: () {}, child: const Text('A')),
+          Offstage(
+            child: FocusTraversalGroup(
+              policy: SkipOffstageTraversalPolicy(),
+              child: Column(children: [
+                TextButton(
+                    focusNode: focused, onPressed: () {}, child: const Text('B1')),
+                TextButton(
+                    focusNode: hidden, onPressed: () {}, child: const Text('B2')),
+              ]),
+            ),
+          ),
+          const SizedBox(height: 100),
+          TextButton(focusNode: last, onPressed: () {}, child: const Text('C')),
+        ]),
+      ),
+    ));
+    focused.requestFocus();
+    await tester.pump();
+
+    focused.nextFocus();
+    await tester.pump();
+    expect(last.hasFocus, isTrue);
+    expect(hidden.hasFocus, isFalse);
+
+    focused.requestFocus();
+    await tester.pump();
+    focused.previousFocus();
+    await tester.pump();
+    expect(first.hasFocus, isTrue);
+  });
+
   testWidgets('Tab skips kept-alive pages that are not shown', (tester) async {
     final a1 = FocusNode();
     final a2 = FocusNode();

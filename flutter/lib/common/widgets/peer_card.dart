@@ -519,6 +519,7 @@ class _PeerCardState extends State<_PeerCard>
                     if (last != null &&
                         DateTime.now().difference(last) <
                             const Duration(seconds: 1)) {
+                      _lastMorePointerUp = null;
                       return;
                     }
                     final box = context.findRenderObject() as RenderBox;
