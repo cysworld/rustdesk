@@ -1,11 +1,11 @@
 > [!IMPORTANT]
-> **Unofficial accessibility build of RustDesk.** This fork is the official RustDesk source plus fixes for screen reader users, tested with NVDA on Windows: buttons and fields have names, checkboxes and radio buttons are read with their text, Tab skips hidden pages, menus report their state, and the peer card menu opens from the keyboard. It is not affiliated with or endorsed by RustDesk.
+> **Unofficial accessibility build of RustDesk.** This fork is the official RustDesk source plus fixes for screen reader users, tested with NVDA on Windows: buttons and fields have names, checkboxes and radio buttons are read with their text, Tab skips hidden pages, menus report their state, and the peer card menu opens from the keyboard. It also includes Ctrl+Alt+Pause to switch the keyboard between the remote session and your own computer, from [#16173](https://github.com/rustdesk/rustdesk/pull/16173) by ujmyvq1582. It is not affiliated with or endorsed by RustDesk.
 >
 > I did not want to fork. Screen reader users have asked for accessibility since 2022 ([#1101](https://github.com/rustdesk/rustdesk/discussions/1101)), and these fixes were offered upstream in [#17193](https://github.com/rustdesk/rustdesk/pull/17193), which was closed within an hour without a word. I'm angry, and honestly helpless: the fixes work, and the people who could merge them won't say anything. What I want is for official RustDesk to merge them, and I'll gladly retire this fork the day it does.
 >
 > Downloads: [Releases](https://github.com/cysworld/rustdesk/releases) (unsigned builds). Windows x64 is tested with NVDA; the Windows ARM64 build is not tested yet, and feedback is welcome in [Issues](https://github.com/cysworld/rustdesk/issues).
 >
-> **RustDesk 非官方无障碍版。** 本仓库基于 RustDesk 官方源码，加入了面向读屏用户的修复（在 Windows 上用 NVDA 测试）：按钮和输入框有了名称，复选框和单选按钮会连同文字一起读出，Tab 不再跳进看不见的页面，菜单会报告状态，设备卡片的菜单可以用键盘打开。本仓库与 RustDesk 官方无关，也未获官方认可。
+> **RustDesk 非官方无障碍版。** 本仓库基于 RustDesk 官方源码，加入了面向读屏用户的修复（在 Windows 上用 NVDA 测试）：按钮和输入框有了名称，复选框和单选按钮会连同文字一起读出，Tab 不再跳进看不见的页面，菜单会报告状态，设备卡片的菜单可以用键盘打开。另外合并了 Ctrl+Alt+Pause 快捷键，用来在远程会话和本机之间切换键盘（来自 ujmyvq1582 的 [#16173](https://github.com/rustdesk/rustdesk/pull/16173)）。本仓库与 RustDesk 官方无关，也未获官方认可。
 >
 > 我并不想另起炉灶。读屏用户从 2022 年起就在要求无障碍支持（[#1101](https://github.com/rustdesk/rustdesk/discussions/1101)），这些修复也已经提交给官方（[#17193](https://github.com/rustdesk/rustdesk/pull/17193)），却在一小时内被关闭，一个字都没留。我很愤怒，也很无助：修复明明可用，能合并它的人却一言不发。我真正希望的是官方合并这些修复，那一天到来时，我会很乐意停用这个分支。
 >
