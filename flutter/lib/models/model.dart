@@ -126,6 +126,7 @@ class FfiModel with ChangeNotifier {
   bool _androidDocumentPickerInterruptedConnection = false;
   bool _viewOnly = false;
   bool _showMyCursor = false;
+  bool keyboardGrabbed = false;
   WeakReference<FFI> parent;
   late final SessionID sessionId;
 
@@ -247,7 +248,22 @@ class FfiModel with ChangeNotifier {
 
   bool get keyboard => _permissions['keyboard'] != false;
 
+  String? get keyboardGrabStatus {
+    if (!isDesktop ||
+        isInputSourceFlutter ||
+        parent.target?.connType != ConnType.defaultConn ||
+        !_pi.isSet.isTrue ||
+        !keyboard ||
+        viewOnly) {
+      return null;
+    }
+    return keyboardGrabbed ? 'Keyboard: remote' : 'Keyboard: local';
+  }
+
+  void refreshKeyboardGrabStatus() => notifyListeners();
+
   clear() {
+    keyboardGrabbed = false;
     _pi = PeerInfo();
     lastUserDisplay = null;
     _cancelPendingMonitorRestore();
@@ -474,6 +490,21 @@ class FfiModel with ChangeNotifier {
         final action = evt['action'];
         if (action is String) {
           parent.target?.shortcutModel.onTriggered(action);
+        }
+      } else if (name == 'keyboard_grab') {
+        final grabbed = evt['grabbed'] == true;
+        if (keyboardGrabbed != grabbed) {
+          keyboardGrabbed = grabbed;
+          notifyListeners();
+          final status = keyboardGrabStatus;
+          if (isWindows && status != null) {
+            try {
+              await const MethodChannel('org.rustdesk.rustdesk/keyboard')
+                  .invokeMethod<void>('notifyStatus', translate(status));
+            } catch (e) {
+              debugPrint('Failed to notify keyboard status: $e');
+            }
+          }
         }
       } else {
         debugPrint('Event is not handled in the fixed branch: $name');
@@ -739,6 +770,7 @@ class FfiModel with ChangeNotifier {
       parent.target?.inputModel.updateKeyboardMode();
     } else if (k == 'input_source') {
       stateGlobal.getInputSource(force: true);
+      notifyListeners();
     }
   }
 
