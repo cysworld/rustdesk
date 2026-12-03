@@ -1,0 +1,41 @@
+# Fork-only: re-signs the arm64 test build of run 47091323505 ad-hoc, without rebuilding it.
+name: macOS test re-sign
+
+on:
+  push:
+    branches: [macos-voiceover-test]
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  resign:
+    runs-on: macos-26-intel
+    steps:
+      - name: Download the arm64 test build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download 47091323505 -R "${{ github.repository }}" -n rustdesk-unsigned-macos-aarch64 -D in
+
+      - name: Re-sign the app ad-hoc and pack it again
+        run: |
+          set -e
+          hdiutil attach -nobrowse -readonly -mountpoint /tmp/rd in/*.dmg
+          mkdir pkg
+          ditto /tmp/rd/RustDesk.app pkg/RustDesk.app
+          hdiutil detach /tmp/rd
+          echo "--- before"
+          codesign --verify --deep --strict --verbose=4 pkg/RustDesk.app || true
+          codesign -dvv pkg/RustDesk.app 2>&1 | grep -E "Signature|flags|TeamIdentifier" || true
+          codesign --force --deep --sign - pkg/RustDesk.app
+          echo "--- after"
+          codesign --verify --deep --strict --verbose=2 pkg/RustDesk.app
+          ln -s /Applications pkg/Applications
+          hdiutil create -volname RustDesk -srcfolder pkg -ov -format UDZO rustdesk-1.5.3-aarch64-resigned.dmg
+
+      - name: Upload the re-signed dmg
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: rustdesk-resigned-macos-aarch64
+          path: rustdesk-1.5.3-aarch64-resigned.dmg
