@@ -54,10 +54,29 @@ class MainFlutterWindow: NSWindow {
             forKey: window
         )
     }
+    // A FlutterEngine turns semantics on only when AppKit posts this notification, which it
+    // does once when VoiceOver starts. The engine of a window opened later (remote desktop,
+    // file transfer, ...) never sees it and stays silent, so post it again for such windows.
+    private static let voiceOverObserver = NotificationCenter.default.addObserver(
+        forName: NSWindow.didBecomeKeyNotification,
+        object: nil,
+        queue: .main
+    ) { notification in
+        guard NSWorkspace.shared.isVoiceOverEnabled,
+              (notification.object as? NSWindow)?.contentViewController is FlutterViewController else {
+            return
+        }
+        NotificationCenter.default.post(
+            name: NSNotification.Name("NSApplicationDidChangeAccessibilityEnhancedUserInterfaceNotification"),
+            object: NSApp,
+            userInfo: ["AXEnhancedUserInterface": true]
+        )
+    }
 
     override func awakeFromNib() {
         rustdesk_core_main();
         _ = MainFlutterWindow.fullscreenObserver
+        _ = MainFlutterWindow.voiceOverObserver
         let flutterViewController = FlutterViewController.init()
         let windowFrame = self.frame
         self.contentViewController = flutterViewController
